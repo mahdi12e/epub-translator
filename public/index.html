@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="ترجمه کتاب‌های EPUB با هوش مصنوعی">
+  <title>مترجم EPUB | Forma</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="brand-mark">EPUB</div>
+      <div><h1>مترجم کتاب</h1><p>ترجمه EPUB با هوش مصنوعی</p></div>
+      <span class="model-tag">DeepSeek V4.1 Flash</span>
+    </header>
+
+    <section class="panel">
+      <h2>۱. انتخاب کتاب</h2>
+      <label class="dropzone" id="dropzone" for="epubFile">
+        <span class="upload-icon">↑</span>
+        <strong id="fileLabel">فایل EPUB را انتخاب کنید</strong>
+        <small>فایل روی دستگاه شما پردازش می‌شود و در سرور ذخیره نمی‌شود.</small>
+        <input id="epubFile" type="file" accept=".epub,application/epub+zip">
+      </label>
+      <div class="file-meta" id="fileMeta" hidden></div>
+    </section>
+
+    <section class="panel">
+      <h2>۲. تنظیم ترجمه</h2>
+      <div class="grid">
+        <label>زبان مبدأ
+          <select id="sourceLanguage">
+            <option value="auto">تشخیص خودکار</option>
+            <option value="English">انگلیسی</option>
+            <option value="Arabic">عربی</option>
+            <option value="French">فرانسوی</option>
+            <option value="German">آلمانی</option>
+            <option value="Spanish">اسپانیایی</option>
+            <option value="Chinese">چینی</option>
+            <option value="Japanese">ژاپنی</option>
+          </select>
+        </label>
+        <label>زبان مقصد
+          <select id="targetLanguage">
+            <option value="Persian">فارسی</option>
+            <option value="English">انگلیسی</option>
+            <option value="Arabic">عربی</option>
+            <option value="French">فرانسوی</option>
+            <option value="German">آلمانی</option>
+            <option value="Spanish">اسپانیایی</option>
+          </select>
+        </label>
+      </div>
+      <label class="password-field">رمز دسترسی سایت
+        <input id="appPassword" type="password" autocomplete="current-password" placeholder="رمز تنظیم‌شده در Cloudflare">
+      </label>
+      <p class="hint">رمز دسترسی فقط برای تأیید درخواست به Worker ارسال می‌شود.</p>
+    </section>
+
+    <section class="panel">
+      <h2>۳. اجرا</h2>
+      <div class="actions">
+        <button id="startBtn" class="primary" disabled>شروع ترجمه</button>
+        <button id="pauseBtn" class="secondary" disabled>مکث</button>
+        <button id="cancelBtn" class="secondary danger" disabled>لغو</button>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-info"><span id="status">آماده</span><span id="progressText">۰٪</span></div>
+        <progress id="progress" value="0" max="100"></progress>
+      </div>
+      <div id="log" class="log" aria-live="polite"></div>
+      <a id="downloadLink" class="download" hidden>دریافت کتاب ترجمه‌شده</a>
+    </section>
+
+    <footer>پردازش فایل در مرورگر انجام می‌شود. کلید API در Worker نگهداری می‌شود.</footer>
+  </main>
+</body>
+</html>
