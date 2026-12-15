@@ -75,7 +75,13 @@
       })
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "خطای سرور: " + response.status);
+    if (!response.ok) {
+      const detail = typeof data.detail === "string" ? data.detail : (data.detail ? JSON.stringify(data.detail) : "");
+      const parts = [data.error || "خطای سرور: " + response.status];
+      if (data.status) parts.push("HTTP SandBase: " + data.status);
+      if (detail) parts.push("جزئیات: " + detail.slice(0, 1000));
+      throw new Error(parts.join(" | "));
+    }
     if (!Array.isArray(data.translations) || data.translations.length !== items.length) {
       throw new Error("پاسخ ترجمه ناقص است.");
     }
