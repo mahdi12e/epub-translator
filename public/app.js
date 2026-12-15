@@ -58,7 +58,7 @@
   }
   function parseXml(text, label) {
     const doc = new DOMParser().parseFromString(text, "application/xhtml+xml");
-    if (doc.querySelector("parsererror")) throw new Error("ساختار XML این بخش معتبر نیست: " + label);
+    if ([...doc.getElementsByTagName("*")].some(el => el.localName === "parsererror")) throw new Error("ساختار XML این بخش معتبر نیست: " + label);
     return doc;
   }
   async function apiTranslate(items) {
@@ -87,19 +87,19 @@
     const containerFile = zip.file("META-INF/container.xml");
     if (!containerFile) throw new Error("فایل container.xml در EPUB پیدا نشد.");
     const container = parseXml(await containerFile.async("text"), "container.xml");
-    const rootfile = container.querySelector("rootfile");
+    const rootfile = [...container.getElementsByTagName("*")].find(el => el.localName === "rootfile");
     const opfPath = rootfile?.getAttribute("full-path");
     if (!opfPath || !zip.file(opfPath)) throw new Error("فایل OPF کتاب پیدا نشد.");
     const opf = parseXml(await zip.file(opfPath).async("text"), opfPath);
     const manifest = new Map();
-    opf.querySelectorAll("manifest item").forEach(item => {
+    [...opf.getElementsByTagName("*")].filter(item => item.localName === "item" && item.parentElement?.localName === "manifest").forEach(item => {
       manifest.set(item.getAttribute("id"), {
         href: item.getAttribute("href"),
         type: item.getAttribute("media-type"),
         properties: item.getAttribute("properties") || ""
       });
     });
-    const spine = [...opf.querySelectorAll("spine itemref")]
+    const spine = [...opf.getElementsByTagName("*")].filter(item => item.localName === "itemref" && item.parentElement?.localName === "spine")
       .map(item => manifest.get(item.getAttribute("idref")))
       .filter(item => item && /application\/(xhtml\+xml|xml)/i.test(item.type || ""));
     if (!spine.length) throw new Error("بخش‌های متنی کتاب در spine پیدا نشدند.");
